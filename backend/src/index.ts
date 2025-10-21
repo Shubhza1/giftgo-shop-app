@@ -1,5 +1,4 @@
-﻿import 'tsconfig-paths/register';
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 dotenv.config();
 import { startServer } from './app';
 startServer().catch((error) => {
