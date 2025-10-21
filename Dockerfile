@@ -17,6 +17,8 @@ RUN npm install -g serve
 
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 3000
+EXPOSE 8080
 
-CMD ["serve", "-s", "dist", "-l", "3000"]
+ENV NODE_ENV=production
+
+CMD ["serve", "-s", "dist", "-l", "8080"]
