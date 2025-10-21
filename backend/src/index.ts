@@ -1,9 +1,8 @@
-﻿import dotenv from 'dotenv';
+﻿import 'tsconfig-paths/register';
+import dotenv from 'dotenv';
 dotenv.config();
-
-import { startServer } from '@/app';
-
+import { startServer } from './app';
 startServer().catch((error) => {
-  console.error('Fatal error:', error);
-  process.exit(1);
+    console.error('Fatal error:', error);
+    process.exit(1);
 });

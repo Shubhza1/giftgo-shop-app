@@ -28,7 +28,7 @@ export async function createApp(): Promise<Express> {
   app.use(
     cors({
 origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-        const allowedOrigins = [config.gcpIpWhitelist, 'http://localhost:3000'];
+        const allowedOrigins = [config.gcpIpWhitelist, 'http://localhost:8080'];
 
         if (!origin || allowedOrigins.includes(origin)) {
           callback(null, true);
@@ -150,13 +150,13 @@ export async function startServer(): Promise<void> {
     // START SERVER
     // ============================================
 
-    app.listen(config.port, () => {
-      logger.info('✓ Server started successfully', {
-        port: config.port,
-        env: config.nodeEnv,
-        timestamp: new Date().toISOString(),
-      });
-
+      const PORT = parseInt(process.env.PORT || config.port.toString(), 10);
+      app.listen(PORT, '0.0.0.0', () => {
+          logger.info('✓ Server started successfully', {
+              port: PORT,  // Also update this reference
+              env: config.nodeEnv,
+              timestamp: new Date().toISOString(),
+          });
       // Print API endpoints summary
       logger.info('Available endpoints:');
       logger.info('  Auth: POST /api/auth/guest-login');
@@ -184,23 +184,5 @@ export async function startServer(): Promise<void> {
 }
 
 // Start server if this is the main module
-if (require.main === module) {
-  startServer();
-}
 
 
-// ============================================
-// FILE: src/index.ts (ENTRY POINT)
-// ============================================
-
-import dotenv from 'dotenv';
-
-// Load environment variables
-dotenv.config();
-
-
-
-startServer().catch((error) => {
-  console.error('Fatal error:', error);
-  process.exit(1);
-});

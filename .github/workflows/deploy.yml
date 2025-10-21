@@ -10,24 +10,24 @@ on:
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-  GCP_REGION: us-central1
+  GCP_REGION: asia-south1
   SERVICE_NAME: valuedesign-backend
   IMAGE_NAME: valuedesign-backend
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v1
+        uses: google-github-actions/auth@v2
         with:
-          service_account_key: ${{ secrets.GCP_SA_KEY }}
-          project_id: ${{ secrets.GCP_PROJECT_ID }}
-          export_default_credentials: true
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for GCP
         run: |
@@ -51,11 +51,28 @@ jobs:
             --region ${{ env.GCP_REGION }} \
             --platform managed \
             --allow-unauthenticated \
-            --set-env-vars NODE_ENV=production,SUPABASE_URL=${{ secrets.SUPABASE_URL }},SUPABASE_KEY=${{ secrets.SUPABASE_KEY }},VD_DISTRIBUTOR_ID=${{ secrets.VD_DISTRIBUTOR_ID }},VD_API_USERNAME=${{ secrets.VD_API_USERNAME }},VD_API_PASSWORD=${{ secrets.VD_API_PASSWORD }},VD_SECRET_KEY=${{ secrets.VD_SECRET_KEY }},VD_SECRET_IV=${{ secrets.VD_SECRET_IV }},VD_API_BASE_URL=${{ secrets.VD_API_BASE_URL }},PORT=8080 \
             --memory 512Mi \
             --cpu 1 \
             --timeout 3600s \
-            --max-instances 100
+            --max-instances 100 \
+            --update-env-vars \
+            NODE_ENV=production,\
+            PORT=8080,\
+            SUPABASE_URL=${{ secrets.SUPABASE_URL }},\
+            SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }},\
+            JWT_SECRET=${{ secrets.JWT_SECRET }},\
+            VD_DISTRIBUTOR_ID=${{ secrets.VD_DISTRIBUTOR_ID }},\
+            VD_API_USERNAME=${{ secrets.VD_API_USERNAME }},\
+            VD_API_PASSWORD=${{ secrets.VD_API_PASSWORD }},\
+            VD_SECRET_KEY=${{ secrets.VD_SECRET_KEY }},\
+            VD_SECRET_IV=${{ secrets.VD_SECRET_IV }},\
+            VD_API_BASE_URL=${{ secrets.VD_API_BASE_URL }},\
+            SABBPE_API_KEY=${{ secrets.SABBPE_API_KEY }},\
+            SABBPE_API_SECRET=${{ secrets.SABBPE_API_SECRET }},\
+            SABBPE_API_BASE_URL=${{ secrets.SABBPE_API_BASE_URL }},\
+            SABBPE_WEBHOOK_SECRET=${{ secrets.SABBPE_WEBHOOK_SECRET }},\
+            SABBPE_MERCHANT_ID=${{ secrets.SABBPE_MERCHANT_ID }},\
+            GCP_IP_WHITELIST=${{ secrets.GCP_IP_WHITELIST }}
 
       - name: Get Cloud Run URL
         id: run_url

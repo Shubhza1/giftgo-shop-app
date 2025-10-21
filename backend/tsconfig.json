@@ -1,15 +1,30 @@
 {
+  "ts-node": {
+    "require": [ "tsconfig-paths/register" ],
+    "transpileOnly": true,
+    "compilerOptions": {
+      "module": "commonjs"
+    }
+  },
   "compilerOptions": {
     "target": "ES2020",
     "module": "commonjs",
     "lib": [ "ES2020" ],
-    "outDir": "./dist",
-    "rootDir": "./src",
     "baseUrl": ".",
     "paths": {
-      "@/*": [ "src/*" ]
+      "@/*": [ "src/*" ],
+      "@config/*": [ "src/config/*" ],
+      "@routes/*": [ "src/routes/*" ],
+      "@services/*": [ "src/services/*" ],
+      "@middleware/*": [ "src/middleware/*" ],
+      "@models/*": [ "src/models/*" ],
+      "@utils/*": [ "src/utils/*" ],
+      "@types/*": [ "src/types/*" ],
+      "@controllers/*": [ "src/controllers/*" ]
     },
-    "moduleResolution": "node",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -17,11 +32,9 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "node"
   },
-  "include": [ "src/**/*" ],
-  "exclude": [ "node_modules", "dist" ]
+  "include": [ "src" ],
+  "exclude": [ "node_modules", "dist", "**/*.test.ts" ]
 }

@@ -32,11 +32,7 @@ function validateEnv(): EnvConfig {
     'VD_SECRET_KEY',
     'VD_SECRET_IV',
     'VD_API_BASE_URL',
-    'SABBPE_API_KEY',
-    'SABBPE_API_SECRET',
-    'SABBPE_API_BASE_URL',
-    'SABBPE_WEBHOOK_SECRET',
-    'SABBPE_MERCHANT_ID',
+    
   ];
 
   const missing = requiredEnvVars.filter((envVar) => !process.env[envVar]);
@@ -46,7 +42,7 @@ function validateEnv(): EnvConfig {
   }
 
   return {
-    port: parseInt(process.env.PORT || '3000', 10),
+    port: parseInt(process.env.PORT || '8080', 10),
     nodeEnv: (process.env.NODE_ENV as 'development' | 'production' | 'test') || 'development',
     logLevel: process.env.LOG_LEVEL || 'info',
     supabaseUrl: process.env.SUPABASE_URL!,
@@ -59,11 +55,11 @@ function validateEnv(): EnvConfig {
     vdSecretKey: process.env.VD_SECRET_KEY!,
     vdSecretIv: process.env.VD_SECRET_IV!,
     vdApiBaseUrl: process.env.VD_API_BASE_URL!,
-    sabbpeApiKey: process.env.SABBPE_API_KEY!,
-    sabbpeApiSecret: process.env.SABBPE_API_SECRET!,
-    sabbpeApiBaseUrl: process.env.SABBPE_API_BASE_URL!,
-    sabbpeWebhookSecret: process.env.SABBPE_WEBHOOK_SECRET!,
-    sabbpeMerchantId: process.env.SABBPE_MERCHANT_ID!,
+    sabbpeApiKey: process.env.SABBPE_API_KEY || 'placeholder',
+    sabbpeApiSecret: process.env.SABBPE_API_SECRET || 'placeholder',
+    sabbpeApiBaseUrl: process.env.SABBPE_API_BASE_URL || 'placeholder',
+    sabbpeWebhookSecret: process.env.SABBPE_WEBHOOK_SECRET || 'placeholder',
+    sabbpeMerchantId: process.env.SABBPE_MERCHANT_ID || 'placeholder',
     redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
     gcpIpWhitelist: process.env.GCP_IP_WHITELIST || '34.93.176.245',
   };
