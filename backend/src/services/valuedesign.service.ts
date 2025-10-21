@@ -198,23 +198,23 @@ class ValueDesignService {
             const token = await this.generateToken();
 
             const payload = {
-                order_id: params.orderId,
-                sku_code: params.skuCode,
-                distributor_id: VD_CONFIG.distributorId,
-                no_of_card: params.noOfCard.toString(),
-                amount: params.amount,
-                receiptNo: params.receiptNo,
-                reqId: params.reqId,
-                curr: '356', // INR
-                firstname: params.firstName || 'Customer',
-                lastname: params.lastName || 'Name',
-                mobile_no: params.mobileNo || '',
-                email: params.email || '',
-                address: params.address || '',
-                city: params.city || '',
-                state: params.state || '',
-                country: params.country || 'India',
-                pincode: params.pincode || '',
+                OrderId: params.orderId,
+                SkuCode: params.skuCode,
+                DistributorId: VD_CONFIG.distributorId,
+                NoOfCard: params.noOfCard.toString(),
+                Amount: params.amount,
+                ReceiptNo: params.receiptNo,
+                ReqId: params.reqId,
+                Curr: '356', // INR
+                FirstName: params.firstName || 'Customer',
+                LastName: params.lastName || 'Name',
+                MobileNo: params.mobileNo || '',
+                Email: params.email || '',
+                Address: params.address || '',
+                City: params.city || '',
+                State: params.state || '',
+                Country: params.country || 'India',
+                Pincode: params.pincode || '',
             };
 
             logger.debug('EVC payload prepared', payload);
