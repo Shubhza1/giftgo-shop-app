@@ -2,88 +2,124 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '@/config/env';
 import { logger } from '@/utils/logger';
-import { UnauthorizedError, ForbiddenError } from '@/utils/errors';
-import { UserRole } from '@/types/database';
 
 export interface AuthenticatedUser {
-  userId: string;
-  email: string;
-  role: UserRole;
-  iat: number;
-  exp: number;
+    userId: string;
+    email: string;
+    userType: 'guest' | 'merchant' | 'customer';
+    role?: string;
+    merchantId?: string;
+    iat?: number;
+    exp?: number;
 }
 
 export interface AuthRequest extends Request {
-  user?: AuthenticatedUser;
+    user?: AuthenticatedUser;
 }
 
 /**
- * Verify JWT token and attach user to request
+ * Authentication middleware - validates JWT token
+ * Allows both authenticated and unauthenticated (guest) access
  */
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
-  try {
-    const authHeader = req.headers.authorization;
+export const authMiddleware = (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedError('Missing or invalid authorization header');
+        if (!token) {
+            // Allow guest access - optional authentication
+            return next();
+        }
+
+        const decoded = jwt.verify(token, config.jwtSecret as string) as AuthenticatedUser;
+        req.user = decoded;
+        next();
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.warn('Invalid token', { error: errorMessage });
+        // Invalid token - still allow guest access for testing
+        next();
     }
-
-    const token = authHeader.substring(7);
-
-    const decoded = jwt.verify(token, config.jwtSecret) as AuthenticatedUser;
-    req.user = decoded;
-
-    logger.debug('JWT verified', { userId: decoded.userId, role: decoded.role });
-    next();
-  } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError) {
-      logger.warn('Invalid JWT', { error: error.message });
-      throw new UnauthorizedError('Invalid token');
-    }
-
-    if (error instanceof jwt.TokenExpiredError) {
-      logger.warn('Expired JWT', { expiredAt: error.expiredAt });
-      throw new UnauthorizedError('Token expired');
-    }
-
-    next(error);
-  }
-}
+};
 
 /**
- * Require specific role(s)
+ * Strict authentication middleware - requires valid token
  */
-export function requireRole(...roles: UserRole[]) {
-  return (req: AuthRequest, res: Response, next: NextFunction): void => {
-    if (!req.user) {
-      throw new UnauthorizedError('User not authenticated');
-    }
+export const requireAuth = (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
 
-    if (!roles.includes(req.user.role)) {
-      logger.warn('Insufficient permissions', {
-        userId: req.user.userId,
-        userRole: req.user.role,
-        requiredRoles: roles,
-      });
-      throw new ForbiddenError('Insufficient permissions');
-    }
+        if (!token) {
+            res.status(401).json({ success: false, error: 'No token provided' });
+            return;
+        }
 
-    next();
-  };
-}
+        const decoded = jwt.verify(token, config.jwtSecret as string) as AuthenticatedUser;
+        req.user = decoded;
+        next();
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.warn('Token verification failed', { error: errorMessage });
+        res.status(401).json({ success: false, error: 'Invalid token' });
+    }
+};
 
 /**
- * Require merchant approval
+ * Require user to be a guest
  */
-export function requireMerchantApproval(req: AuthRequest, res: Response, next: NextFunction): void {
-  if (!req.user) {
-    throw new UnauthorizedError('User not authenticated');
-  }
+export const requireGuest = (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    requireAuth(req, res, () => {
+        if (!req.user || req.user.userType !== 'guest') {
+            res.status(403).json({ success: false, error: 'Only guests can access this' });
+            return;
+        }
+        next();
+    });
+};
 
-  if (req.user.role !== UserRole.MERCHANT) {
-    throw new ForbiddenError('Only merchants can access this resource');
-  }
+/**
+ * Require user to be a merchant
+ */
+export const requireMerchant = (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    requireAuth(req, res, () => {
+        if (!req.user || req.user.userType !== 'merchant') {
+            res.status(403).json({ success: false, error: 'Only merchants can access this' });
+            return;
+        }
+        next();
+    });
+};
 
-  // In actual implementation, check merchant_sync.is_approved
-  next();
-}
+/**
+ * Require user to be a customer
+ */
+export const requireCustomer = (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+): void => {
+    requireAuth(req, res, () => {
+        if (!req.user || (req.user.userType !== 'customer' && req.user.userType !== 'guest')) {
+            res.status(403).json({ success: false, error: 'Only customers can access this' });
+            return;
+        }
+        next();
+    });
+};
+
+export default authMiddleware;

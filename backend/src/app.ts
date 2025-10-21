@@ -6,6 +6,8 @@ import { testSupabaseConnection, supabase } from '@/config/supabase';
 import { initializeEncryption } from '@/config/encryption';
 import { registerErrorHandler } from '@/middleware/errorHandler';
 import { logger } from '@/utils/logger';
+import valuedesignRoutes from '@/routes/valuedesign.routes';
+
 
 // Import routes
 import authRoutes from '@/routes/auth.routes';
@@ -21,7 +23,7 @@ export async function createApp(): Promise<Express> {
   // ============================================
   // SECURITY MIDDLEWARE
   // ============================================
-
+  app.use('/api/valuedesign', valuedesignRoutes);
   app.use(helmet());
 
   // CORS - Only allow GCP IP
