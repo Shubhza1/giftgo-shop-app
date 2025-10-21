@@ -64,5 +64,7 @@ function validateEnv(): EnvConfig {
     gcpIpWhitelist: process.env.GCP_IP_WHITELIST || '34.93.176.245',
   };
 }
-
+console.log('DEBUG - SUPABASE_URL:', process.env.SUPABASE_URL);
+console.log('DEBUG - SUPABASE_SERVICE_ROLE_KEY length:', process.env.SUPABASE_SERVICE_ROLE_KEY?.length);
+console.log('DEBUG - SUPABASE_SERVICE_ROLE_KEY first 10 chars:', process.env.SUPABASE_SERVICE_ROLE_KEY?.substring(0, 10));
 export const config = validateEnv();
