@@ -52,8 +52,7 @@ jobs:
             --memory 256Mi \
             --cpu 1 \
             --timeout 60 \
-            --set-env-vars VITE_API_URL=https://valuedesign-backend-337silpq5q-el.a.run.app,VITE_ENV=production
-
+           --set-env-vars VITE_API_URL=https://valuedesign-backend-988626072499.asia-south1.run.app,VITE_SUPABASE_URL=https://grbbtgfvgwxtkgxtakug.supabase.co,VITE_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }},VITE_ENV=production
       - name: Get Cloud Run URL
         id: run_url
         run: |
