@@ -55,24 +55,7 @@ jobs:
             --cpu 1 \
             --timeout 3600s \
             --max-instances 100 \
-            --update-env-vars \
-            NODE_ENV=production,\
-            PORT=8080,\
-            SUPABASE_URL=${{ secrets.SUPABASE_URL }},\
-            SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }},\
-            JWT_SECRET=${{ secrets.JWT_SECRET }},\
-            VD_DISTRIBUTOR_ID=${{ secrets.VD_DISTRIBUTOR_ID }},\
-            VD_API_USERNAME=${{ secrets.VD_API_USERNAME }},\
-            VD_API_PASSWORD=${{ secrets.VD_API_PASSWORD }},\
-            VD_SECRET_KEY=${{ secrets.VD_SECRET_KEY }},\
-            VD_SECRET_IV=${{ secrets.VD_SECRET_IV }},\
-            VD_API_BASE_URL=${{ secrets.VD_API_BASE_URL }},\
-            SABBPE_API_KEY=${{ secrets.SABBPE_API_KEY }},\
-            SABBPE_API_SECRET=${{ secrets.SABBPE_API_SECRET }},\
-            SABBPE_API_BASE_URL=${{ secrets.SABBPE_API_BASE_URL }},\
-            SABBPE_WEBHOOK_SECRET=${{ secrets.SABBPE_WEBHOOK_SECRET }},\
-            SABBPE_MERCHANT_ID=${{ secrets.SABBPE_MERCHANT_ID }},\
-            GCP_IP_WHITELIST=${{ secrets.GCP_IP_WHITELIST }}
+            --set-env-vars NODE_ENV=production,PORT=8080,SUPABASE_URL=${{ secrets.SUPABASE_URL }},SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }},JWT_SECRET=${{ secrets.JWT_SECRET }},VD_DISTRIBUTOR_ID=${{ secrets.VD_DISTRIBUTOR_ID }},VD_API_USERNAME=${{ secrets.VD_API_USERNAME }},VD_API_PASSWORD=${{ secrets.VD_API_PASSWORD }},VD_SECRET_KEY=${{ secrets.VD_SECRET_KEY }},VD_SECRET_IV=${{ secrets.VD_SECRET_IV }},VD_API_BASE_URL=${{ secrets.VD_API_BASE_URL }},GCP_IP_WHITELIST=${{ secrets.GCP_IP_WHITELIST }}
 
       - name: Get Cloud Run URL
         id: run_url
