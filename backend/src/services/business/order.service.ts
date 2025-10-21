@@ -1,5 +1,5 @@
 ﻿import { supabase } from '@/config/supabase';
-import { valueDesignService } from '@/services/external/valuedesign.service';
+import { valueDesignService } from '@/services/valuedesign.service';
 import { logger } from '@/utils/logger';
 import { NotFoundError, ValidationError } from '@/utils/errors';
 import { VoucherOrder, VoucherItem, OrderStatus } from '@/types/database';

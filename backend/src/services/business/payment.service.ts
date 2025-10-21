@@ -1,5 +1,5 @@
 ﻿import { supabase } from '@/config/supabase';
-import { valueDesignService } from '@/services/external/valuedesign.service';
+import { valueDesignService } from '@/services/valuedesign.service';
 import { sabbpeService, SabbpeWebhookPayload } from '@/services/external/sabbpe.service';
 import { orderService } from '@/services/business/order.service';
 import { logger } from '@/utils/logger';
