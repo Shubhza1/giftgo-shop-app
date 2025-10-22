@@ -1,4 +1,4 @@
-import { Router, Response } from 'express';
+﻿import { Router, Response } from 'express';
 import { valueDesignService } from '@/services/valuedesign.service';
 import { authMiddleware, AuthRequest } from '@/middleware/auth.middleware';
 import { logger } from '@/utils/logger';
@@ -115,6 +115,35 @@ router.get('/wallet-balance', authMiddleware, async (req: AuthRequest, res: Resp
         res.status(500).json({
             success: false,
             error: 'Failed to fetch wallet balance',
+        });
+    }
+});
+router.get('/test-token', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        logger.info('Testing token generation...');
+
+        const token = await valueDesignService.generateToken();
+
+        if (token) {
+            logger.info('✓ Token generated successfully');
+            res.json({
+                success: true,
+                token: token.substring(0, 50) + '...',
+                fullToken: token,
+                message: 'Token generated successfully',
+            });
+        } else {
+            res.status(500).json({
+                success: false,
+                error: 'Token is null or empty',
+            });
+        }
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.error('Token generation test failed', { error: errorMessage });
+        res.status(500).json({
+            success: false,
+            error: errorMessage,
         });
     }
 });
