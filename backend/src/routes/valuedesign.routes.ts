@@ -29,7 +29,8 @@ router.get('/brands', authMiddleware, async (req: AuthRequest, res: Response): P
 /**
  * POST /api/valuedesign/get-evcs
  * Purchase/get EVCs (e-vouchers)
- * Body: { orderId, skuCode, noOfCard, amount, receiptNo, reqId, firstName?, lastName?, mobileNo?, email?, address?, city?, state?, country?, pincode? }
+ * Mandatory: orderId, skuCode, noOfCard, amount, receiptNo
+ * Optional: reqId, firstName, lastName, mobileNo, email, address, city, state, country, pincode
  */
 router.post('/get-evcs', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -51,22 +52,24 @@ router.post('/get-evcs', authMiddleware, async (req: AuthRequest, res: Response)
             pincode,
         } = req.body;
 
-        // Validate required fields
-        if (!orderId || !skuCode || !noOfCard || !amount || !receiptNo || !reqId) {
+        // Validate MANDATORY fields only
+        if (!orderId || !skuCode || noOfCard === undefined || !amount || !receiptNo) {
             res.status(400).json({
                 success: false,
-                error: 'Missing required fields: orderId, skuCode, noOfCard, amount, receiptNo, reqId',
+                error: 'Missing required mandatory fields: orderId, skuCode, noOfCard, amount, receiptNo',
             });
             return;
         }
 
+        logger.info('Getting EVCs', { orderId, skuCode, noOfCard });
+
         const result = await valueDesignService.getEVCs({
             orderId,
             skuCode,
-            noOfCard: parseInt(noOfCard, 10),
-            amount,
+            noOfCard: Number(noOfCard),
+            amount: String(amount),
             receiptNo,
-            reqId,
+            reqId: reqId || `REQ-${orderId}`, // Generate if not provided
             firstName,
             lastName,
             mobileNo,
