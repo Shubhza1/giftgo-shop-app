@@ -194,5 +194,35 @@ router.post('/debug-token', authMiddleware, async (req: AuthRequest, res: Respon
         });
     }
 });
+/**
+ * GET /api/valuedesign/check-outbound-ip
+ * Check actual outbound IP from Cloud Run
+ */
+router.get('/check-outbound-ip', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const axios = require('axios');
 
+        const response = await axios.get('https://api.ipify.org?format=json', {
+            timeout: 5000,
+        });
+
+        const outboundIp = response.data.ip;
+
+        logger.info('Outbound IP from Cloud Run', { outboundIp });
+
+        res.json({
+            success: true,
+            outboundIp: outboundIp,
+            expectedIp: '34.93.176.245',
+            matches: outboundIp === '34.93.176.245',
+        });
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.error('Failed to check outbound IP', { error: errorMessage });
+        res.status(500).json({
+            success: false,
+            error: errorMessage,
+        });
+    }
+});
 export default router;
