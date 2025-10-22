@@ -118,9 +118,9 @@ class ValueDesignService {
     }
 
     /**
- * Generate authentication token
- * Uses plain headers, NOT encrypted body
- */
+     * Generate authentication token
+     * Uses plain headers, NOT encrypted body
+     */
     async generateToken(): Promise<string> {
         try {
             // Check if token is still valid
@@ -129,28 +129,20 @@ class ValueDesignService {
                 return this.token;
             }
 
-            logger.info('Generating new ValueDesign token...', {
-                url: `${VD_CONFIG.baseUrl}/api-generatetoken/`,
-                distributorId: VD_CONFIG.distributorId,
-            });
+            logger.info('Generating new ValueDesign token...');
 
-            const response = await axios.post<ValueDesignResponse<TokenResponse>>(
-                `${VD_CONFIG.baseUrl}/api-generatetoken/`,
+            const response = await this.client.post<ValueDesignResponse<TokenResponse>>(
+                '/api-generatetoken/',
                 { distributor_id: VD_CONFIG.distributorId },
                 {
-                    timeout: 30000,
                     headers: {
-                        'Content-Type': 'application/json',
-                        'username': VD_CONFIG.apiUsername,
-                        'password': VD_CONFIG.apiPassword,
+                        username: VD_CONFIG.apiUsername,
+                        password: VD_CONFIG.apiPassword,
                     },
                 }
             );
 
-            logger.info('Token response received', {
-                status: response.data.status,
-                statusCode: response.status,
-            });
+            logger.info('Token response received', { status: response.data.status });
 
             if (response.data.status !== 'SUCCESS') {
                 throw new Error(`Token generation failed: ${response.data.responseMsg}`);
@@ -170,14 +162,11 @@ class ValueDesignService {
                 this.tokenExpiryTime = new Date(Date.now() + 23 * 60 * 60 * 1000);
             }
 
-            logger.info('✓ ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
+            logger.info('ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
             return this.token as string;
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
-            logger.error('Failed to generate ValueDesign token:', {
-                error: errorMessage,
-                stack: error instanceof Error ? error.stack : undefined,
-            });
+            logger.error('Failed to generate ValueDesign token:', { error: errorMessage });
             throw error;
         }
     }
@@ -209,23 +198,23 @@ class ValueDesignService {
             const token = await this.generateToken();
 
             const payload = {
-                OrderId: params.orderId,
-                SkuCode: params.skuCode,
-                DistributorId: VD_CONFIG.distributorId,
-                NoOfCard: params.noOfCard.toString(),
-                Amount: params.amount,
-                ReceiptNo: params.receiptNo,
-                ReqId: params.reqId,
-                Curr: '356', // INR
-                FirstName: params.firstName || 'Customer',
-                LastName: params.lastName || 'Name',
-                MobileNo: params.mobileNo || '',
-                Email: params.email || '',
-                Address: params.address || '',
-                City: params.city || '',
-                State: params.state || '',
-                Country: params.country || 'India',
-                Pincode: params.pincode || '',
+                order_id: params.orderId,
+                sku_code: params.skuCode,
+                distributor_id: VD_CONFIG.distributorId,
+                no_of_card: params.noOfCard.toString(),
+                amount: params.amount,
+                receiptNo: params.receiptNo,
+                reqId: params.reqId,
+                curr: '356', // INR
+                firstname: params.firstName || 'Customer',
+                lastname: params.lastName || 'Name',
+                mobile_no: params.mobileNo || '',
+                email: params.email || '',
+                address: params.address || '',
+                city: params.city || '',
+                state: params.state || '',
+                country: params.country || 'India',
+                pincode: params.pincode || '',
             };
 
             logger.debug('EVC payload prepared', payload);
