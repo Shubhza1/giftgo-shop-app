@@ -29,8 +29,6 @@ router.get('/brands', authMiddleware, async (req: AuthRequest, res: Response): P
 /**
  * POST /api/valuedesign/get-evcs
  * Purchase/get EVCs (e-vouchers)
- * Mandatory: orderId, skuCode, noOfCard, amount, receiptNo
- * Optional: reqId, firstName, lastName, mobileNo, email, address, city, state, country, pincode
  */
 router.post('/get-evcs', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -52,7 +50,6 @@ router.post('/get-evcs', authMiddleware, async (req: AuthRequest, res: Response)
             pincode,
         } = req.body;
 
-        // Validate MANDATORY fields only
         if (!orderId || !skuCode || noOfCard === undefined || !amount || !receiptNo) {
             res.status(400).json({
                 success: false,
@@ -69,7 +66,7 @@ router.post('/get-evcs', authMiddleware, async (req: AuthRequest, res: Response)
             noOfCard: Number(noOfCard),
             amount: String(amount),
             receiptNo,
-            reqId: reqId || `REQ-${orderId}`, // Generate if not provided
+            reqId: reqId || `REQ-${orderId}`,
             firstName,
             lastName,
             mobileNo,
@@ -118,14 +115,18 @@ router.get('/wallet-balance', authMiddleware, async (req: AuthRequest, res: Resp
         });
     }
 });
+
+/**
+ * GET /api/valuedesign/test-token
+ * Test token generation
+ */
 router.get('/test-token', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         logger.info('Testing token generation...');
-
         const token = await valueDesignService.generateToken();
 
         if (token) {
-            logger.info('✓ Token generated successfully');
+            logger.info('Token generated successfully');
             res.json({
                 success: true,
                 token: token.substring(0, 50) + '...',
@@ -141,6 +142,52 @@ router.get('/test-token', authMiddleware, async (req: AuthRequest, res: Response
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         logger.error('Token generation test failed', { error: errorMessage });
+        res.status(500).json({
+            success: false,
+            error: errorMessage,
+        });
+    }
+});
+
+/**
+ * POST /api/valuedesign/debug-token
+ * Debug token generation - raw API call to ValueDesign
+ */
+router.post('/debug-token', authMiddleware, async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const axios = require('axios');
+
+        logger.info('Debug: Starting raw token generation call');
+
+        const response = await axios.post(
+            'http://cards.vdwebapi.com/distributor/api-generatetoken/',
+            { distributor_id: 'VDIDSabbPe' },
+            {
+                timeout: 30000,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'username': '25F65B0D6B154A458357CF8330EC695D',
+                    'password': 'uHMu:@=w5A7228BD6F9F4D67AEA0A013',
+                },
+                validateStatus: () => true,
+            }
+        );
+
+        const debugResponse: Record<string, unknown> = {
+            httpStatus: response.status,
+            httpStatusText: response.statusText,
+            responseData: response.data as Record<string, unknown>,
+        };
+
+        logger.info('Debug: Raw token response', debugResponse);
+
+        res.json({
+            success: true,
+            debug: debugResponse,
+        });
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        logger.error('Debug token error', { error: errorMessage });
         res.status(500).json({
             success: false,
             error: errorMessage,
