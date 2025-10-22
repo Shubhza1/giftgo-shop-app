@@ -1,4 +1,4 @@
-import axios, { AxiosInstance } from 'axios';
+﻿import axios, { AxiosInstance } from 'axios';
 import CryptoJS from 'crypto-js';
 import { logger } from '@/utils/logger';
 
@@ -118,9 +118,9 @@ class ValueDesignService {
     }
 
     /**
-     * Generate authentication token
-     * Uses plain headers, NOT encrypted body
-     */
+ * Generate authentication token
+ * Uses plain headers, NOT encrypted body
+ */
     async generateToken(): Promise<string> {
         try {
             // Check if token is still valid
@@ -129,20 +129,28 @@ class ValueDesignService {
                 return this.token;
             }
 
-            logger.info('Generating new ValueDesign token...');
+            logger.info('Generating new ValueDesign token...', {
+                url: `${VD_CONFIG.baseUrl}/api-generatetoken/`,
+                distributorId: VD_CONFIG.distributorId,
+            });
 
-            const response = await this.client.post<ValueDesignResponse<TokenResponse>>(
-                '/api-generatetoken/',
+            const response = await axios.post<ValueDesignResponse<TokenResponse>>(
+                `${VD_CONFIG.baseUrl}/api-generatetoken/`,
                 { distributor_id: VD_CONFIG.distributorId },
                 {
+                    timeout: 30000,
                     headers: {
-                        username: VD_CONFIG.apiUsername,
-                        password: VD_CONFIG.apiPassword,
+                        'Content-Type': 'application/json',
+                        'username': VD_CONFIG.apiUsername,
+                        'password': VD_CONFIG.apiPassword,
                     },
                 }
             );
 
-            logger.info('Token response received', { status: response.data.status });
+            logger.info('Token response received', {
+                status: response.data.status,
+                statusCode: response.status,
+            });
 
             if (response.data.status !== 'SUCCESS') {
                 throw new Error(`Token generation failed: ${response.data.responseMsg}`);
@@ -162,11 +170,14 @@ class ValueDesignService {
                 this.tokenExpiryTime = new Date(Date.now() + 23 * 60 * 60 * 1000);
             }
 
-            logger.info('ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
+            logger.info('✓ ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
             return this.token as string;
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
-            logger.error('Failed to generate ValueDesign token:', { error: errorMessage });
+            logger.error('Failed to generate ValueDesign token:', {
+                error: errorMessage,
+                stack: error instanceof Error ? error.stack : undefined,
+            });
             throw error;
         }
     }
