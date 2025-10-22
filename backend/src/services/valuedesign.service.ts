@@ -129,20 +129,30 @@ class ValueDesignService {
                 return this.token;
             }
 
-            logger.info('Generating new ValueDesign token...');
+            logger.info('Generating new ValueDesign token...', {
+                url: `${VD_CONFIG.baseUrl}/api-generatetoken/`,
+                distributorId: VD_CONFIG.distributorId,
+            });
 
-            const response = await this.client.post<ValueDesignResponse<TokenResponse>>(
-                '/api-generatetoken/',
+            const response = await axios.post(
+                `${VD_CONFIG.baseUrl}/api-generatetoken/`,
                 { distributor_id: VD_CONFIG.distributorId },
                 {
+                    timeout: 30000,
                     headers: {
-                        username: VD_CONFIG.apiUsername,
-                        password: VD_CONFIG.apiPassword,
+                        'Content-Type': 'application/json',
+                        'username': VD_CONFIG.apiUsername,
+                        'password': VD_CONFIG.apiPassword,
                     },
+                    validateStatus: () => true, // Don't throw on any status code
                 }
             );
 
-            logger.info('Token response received', { status: response.data.status });
+            logger.info('Full token response:', {
+                status: response.status,
+                statusText: response.statusText,
+                data: response.data,
+            });
 
             if (response.data.status !== 'SUCCESS') {
                 throw new Error(`Token generation failed: ${response.data.responseMsg}`);
@@ -154,7 +164,6 @@ class ValueDesignService {
             }
 
             this.token = token;
-            // Parse expiry date and set 5 minutes before
             if (response.data.expiry_date) {
                 const expiryDate = new Date(response.data.expiry_date);
                 this.tokenExpiryTime = new Date(expiryDate.getTime() - 5 * 60 * 1000);
@@ -162,7 +171,7 @@ class ValueDesignService {
                 this.tokenExpiryTime = new Date(Date.now() + 23 * 60 * 60 * 1000);
             }
 
-            logger.info('ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
+            logger.info('✓ ValueDesign token generated successfully', { expiryDate: response.data.expiry_date });
             return this.token as string;
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
